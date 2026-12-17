@@ -12,7 +12,7 @@ permissions:
 jobs:
   mac:
     name: Mac app
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v5
       - name: Show the toolchain
