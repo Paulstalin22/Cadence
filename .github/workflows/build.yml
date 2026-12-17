@@ -29,8 +29,24 @@ jobs:
         with:
           name: Cadence
           path: Cadence-*.dmg
+      - name: Write the release notes from the changelog (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v v="## $VERSION" '$0==v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+          cat >> notes.md <<NOTES
+
+          ### Install
+          Download **Cadence-$VERSION.dmg** below, open it and drag Cadence to Applications.
+          It isn't signed with an Apple Developer ID, so the first time macOS will warn you:
+          open **System Settings → Privacy & Security** and click **Open Anyway**.
+          Needs macOS 14 or later, on Apple silicon or Intel.
+          NOTES
+          cat notes.md
       - name: Attach to the release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          name: Cadence ${{ github.ref_name }}
+          body_path: notes.md
           files: Cadence-*.dmg
