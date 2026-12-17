@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5
+- Glow is the default style for new users, on Mac and Windows. If you already picked a style, you keep it.
+- The README shows the Windows Away screen and all 8 Windows styles.
+
 ## 1.4
 - **Cadence for Windows.** Word-by-word lyrics for whatever's playing: Spotify, Apple Music, browsers, YouTube Music, Tidal and more.
   - Lyrics float over the desktop (click-through), and step aside for full-screen games and videos.
