@@ -48,6 +48,12 @@ other apps that show up in Windows' media controls.
 - **8 styles**: Classic, Spotlight, Glow, Karaoke, Focus, Stack, Terminal and Subtitles, plus album colours, text
   sizes, timing nudges and Start with Windows. Everything is in the tray icon's right-click menu.
 
+![The Away screen on Windows](docs/windows-away.png)
+
+![The 8 Windows styles](docs/windows-styles.png)
+
+These pictures are drawn by the app itself on a Windows machine at GitHub, each time the Windows code changes.
+
 **Install:** download `Cadence-<version>-windows-x64.exe` (or `-arm64.exe` for ARM PCs) from
 [Releases](../../releases) and run it. It isn't signed, so Windows SmartScreen may say it protected your PC:
 click **More info → Run anyway**. Needs Windows 10 (version 2004) or Windows 11. Settings live in
