@@ -194,7 +194,27 @@ public sealed class Engine
             Status = LyricsStatus.WordSynced,
             IsPlaying = true,
             AlbumColor = Color.FromRgb(0xFF, 0x8A, 0x3D),
+            AlbumArt = DemoCover(),
             FixedTime = at,
         };
+    }
+
+    /// <summary>A made-up cover: warm sunset blobs on deep purple.</summary>
+    static BitmapSource DemoCover()
+    {
+        var v = new DrawingVisual();
+        using (var dc = v.RenderOpen())
+        {
+            dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(40, 18, 70)), null, new System.Windows.Rect(0, 0, 300, 300));
+            void Blob(double x, double y, double r, Color c) =>
+                dc.DrawEllipse(new RadialGradientBrush(c, Color.FromArgb(0, c.R, c.G, c.B)), null, new System.Windows.Point(x, y), r, r);
+            Blob(90, 210, 170, Color.FromRgb(255, 120, 60));
+            Blob(230, 90, 140, Color.FromRgb(220, 60, 140));
+            Blob(170, 170, 90, Color.FromRgb(255, 200, 90));
+        }
+        var bmp = new RenderTargetBitmap(300, 300, 96, 96, PixelFormats.Pbgra32);
+        bmp.Render(v);
+        bmp.Freeze();
+        return bmp;
     }
 }

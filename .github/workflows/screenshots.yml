@@ -1,0 +1,45 @@
+name: Windows screenshots
+
+# Draws every Windows style and the Away screen on a real Windows machine,
+# and commits them to docs/ for the README.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["windows/**", ".github/workflows/screenshots.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Draw the styles
+        shell: pwsh
+        run: |
+          dotnet build windows/Cadence/Cadence.csproj -c Release -o out
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $p = Start-Process -FilePath "out/Cadence.exe" -ArgumentList "--selftest", "shots" -Wait -PassThru
+          Get-Content shots/results.txt
+          if ($p.ExitCode -ne 0) { exit 1 }
+      - name: Make the gallery
+        run: |
+          pip install pillow
+          python windows/tools/gallery.py shots docs
+      - name: Commit the pictures if they changed
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/windows-styles.png docs/windows-away.png
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Update Windows screenshots [skip ci]"
+          git push
