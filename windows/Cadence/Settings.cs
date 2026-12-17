@@ -13,7 +13,7 @@ public enum ScreenSpot { Top, Middle, Bottom }
 /// <summary>Everything the user can change, saved to %APPDATA%\Cadence\settings.json.</summary>
 public sealed class Settings
 {
-    public LyricStyle Style { get; set; } = LyricStyle.Classic;
+    public LyricStyle Style { get; set; } = LyricStyle.Glow;
     public bool DesktopLyrics { get; set; } = true;
     public ScreenSpot Position { get; set; } = ScreenSpot.Bottom;
     public bool AwayScreen { get; set; } = true;

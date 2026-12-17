@@ -128,7 +128,7 @@ final class Settings: ObservableObject {
     init() {
         d.register(defaults: ["enabled": true, "hideWhenPaused": true, "lockScreen": true, "keepAwake": true, "onlyLockScreen": true])
         enabled = d.bool(forKey: "enabled")
-        style = Style(rawValue: d.string(forKey: "style") ?? "") ?? .classic
+        style = Style(rawValue: d.string(forKey: "style") ?? "") ?? .glow
         typeface = Typeface(rawValue: d.string(forKey: "typeface") ?? "") ?? .rounded
         backdrop = Backdrop(rawValue: d.string(forKey: "backdrop") ?? "") ?? .cover
         let oldSize = Size(rawValue: d.string(forKey: "size") ?? "")?.points   // from before the slider
