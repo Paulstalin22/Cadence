@@ -1,6 +1,6 @@
 # Cadence
 
-Synced, word-by-word lyrics on your Mac's lock screen, for Spotify and Apple Music.
+Synced, word-by-word lyrics on your Mac's lock screen, for Spotify and Apple Music. Now on Windows too.
 
 Lock your Mac while music plays and the words appear over the lock screen, lighting up as they're sung,
 with the album cover moving slowly behind them. Touch the keyboard or trackpad and they step aside so
@@ -35,7 +35,33 @@ you can type your password.
 3. Play a song in Spotify or Music. When macOS asks whether Cadence may control it, click **Allow**.
 4. A short guide shows you around. Then lock your Mac (Control-Command-Q).
 
-## Requirements
+## Windows
+
+Cadence for Windows follows whatever is playing: Spotify, Apple Music, a browser tab, YouTube Music, Tidal and
+other apps that show up in Windows' media controls.
+
+- **Desktop lyrics** float in a see-through strip at the bottom (or top, or middle) of the screen. Clicks pass
+  straight through, and they hide for full-screen games, videos and presentations.
+- **The Away screen**: Windows doesn't let apps draw on its lock screen, so when you step away (after 1 minute by
+  default) Cadence fills the screen with the lyrics over the slowly moving album cover, with the clock. Any key or
+  mouse move brings your desktop back.
+- **8 styles**: Classic, Spotlight, Glow, Karaoke, Focus, Stack, Terminal and Subtitles, plus album colours, text
+  sizes, timing nudges and Start with Windows. Everything is in the tray icon's right-click menu.
+
+**Install:** download `Cadence-<version>-windows-x64.exe` (or `-arm64.exe` for ARM PCs) from
+[Releases](../../releases) and run it. It isn't signed, so Windows SmartScreen may say it protected your PC:
+click **More info → Run anyway**. Needs Windows 10 (version 2004) or Windows 11. Settings live in
+`%APPDATA%\Cadence`, the log in `%LOCALAPPDATA%\Cadence`.
+
+**Build:** needs the [.NET 10 SDK](https://dotnet.microsoft.com/download) (it builds on macOS and Linux too, but only runs on Windows).
+
+```bash
+dotnet publish windows/Cadence/Cadence.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true
+```
+
+`Cadence.exe --selftest <folder>` checks lyric parsing, LRCLIB, the media API and draws every style to PNG.
+
+## Requirements (Mac)
 
 - macOS 14 Sonoma or later, on Apple silicon or Intel.
 - Spotify or Apple Music (the desktop apps). Other players, web players and browsers aren't supported:
@@ -71,6 +97,7 @@ Cadence.app/Contents/MacOS/Cadence --lookup "<title>" "<artist>" "<album>" <seco
 | The styles | `Styles.swift`, `MoreStyles.swift` |
 | Moods and mood effects | `Mood.swift` |
 | The settings window and first-run guide | `SettingsWindow.swift` |
+| The Windows app (C#/WPF): player, lyrics, styles, Away screen, tray menu | `windows/Cadence/` |
 
 ## Privacy
 

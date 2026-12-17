@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4
+- **Cadence for Windows.** Word-by-word lyrics for whatever's playing: Spotify, Apple Music, browsers, YouTube Music, Tidal and more.
+  - Lyrics float over the desktop (click-through), and step aside for full-screen games and videos.
+  - The Away screen: step away and the lyrics fill the screen over the drifting album cover, with the clock. Any key or mouse move brings your desktop back.
+  - 8 styles: Classic, Spotlight, Glow, Karaoke, Focus, Stack, Terminal and Subtitles. Album colours, text sizes, timing fixes, start with Windows.
+- The Mac app is unchanged apart from the version number.
+
 ## 1.3
 - Seven new styles: Karaoke, Subtitles, Bubbles, Equalizer, Vinyl, Notes and Post (23 in all).
 - Runs on Intel Macs as well as Apple silicon.

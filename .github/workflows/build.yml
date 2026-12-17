@@ -10,7 +10,8 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  mac:
+    name: Mac app
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
@@ -24,29 +25,85 @@ jobs:
             grep -E "error:" build.log | sort -u | head -20 | while read -r line; do echo "::error::$line"; done
             exit 1
           }
-      - name: Keep the disk image
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: Cadence
+          name: mac
           path: Cadence-*.dmg
-      - name: Write the release notes from the changelog (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
+
+  windows:
+    name: Windows app
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build for Intel/AMD and ARM PCs
+        shell: pwsh
+        run: |
+          $v = if ($env:GITHUB_REF -like "refs/tags/v*") { $env:GITHUB_REF_NAME.TrimStart("v") } else { "dev" }
+          foreach ($rid in "win-x64", "win-arm64") {
+            dotnet publish windows/Cadence/Cadence.csproj -c Release -r $rid --self-contained true `
+              -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
+              -o "out/$rid"
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            Copy-Item "out/$rid/Cadence.exe" "Cadence-$v-windows-$($rid.Substring(4)).exe"
+          }
+          Get-ChildItem Cadence-*.exe | Format-Table Name, Length
+      - name: Self-test on Windows
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "out/win-x64/Cadence.exe" -ArgumentList "--selftest", "selftest" -Wait -PassThru
+          Get-Content selftest/results.txt
+          # Show each result on the run's summary page.
+          Get-Content selftest/results.txt | ForEach-Object {
+            if ($_ -match "^FAIL") { Write-Output "::error::$_" } else { Write-Output "::notice::$_" }
+          }
+          if ($p.ExitCode -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: Cadence-*.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-style-pictures
+          path: selftest/
+
+  release:
+    name: Publish the release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [mac, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Write the release notes from the changelog
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           awk -v v="## $VERSION" '$0==v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
           cat >> notes.md <<NOTES
 
-          ### Install
-          Download **Cadence-$VERSION.dmg** below, open it and drag Cadence to Applications.
+          ### Install on a Mac
+          Download **Cadence-$VERSION.dmg**, open it and drag Cadence to Applications.
           It isn't signed with an Apple Developer ID, so the first time macOS will warn you:
           open **System Settings → Privacy & Security** and click **Open Anyway**.
           Needs macOS 14 or later, on Apple silicon or Intel.
+
+          ### Install on Windows
+          Download **Cadence-$VERSION-windows-x64.exe** (or **-arm64.exe** for ARM PCs) and run it; nothing else to install.
+          It isn't signed, so Windows may say it protected your PC: click **More info → Run anyway**.
+          Cadence lives in the notification area by the clock; right-click its icon for styles and options.
+          Needs Windows 10 (2004) or Windows 11.
           NOTES
           cat notes.md
-      - name: Attach to the release (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+          ls -la dist
+      - uses: softprops/action-gh-release@v2
         with:
           name: Cadence ${{ github.ref_name }}
           body_path: notes.md
-          files: Cadence-*.dmg
+          files: |
+            dist/Cadence-*.dmg
+            dist/Cadence-*.exe
