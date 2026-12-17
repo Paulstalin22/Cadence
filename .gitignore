@@ -1,0 +1,11 @@
+# Build output
+.build/
+*.app
+*.dmg
+*.iconset/
+
+# macOS
+.DS_Store
+
+# Private notes
+AUDIT.md
