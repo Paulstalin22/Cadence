@@ -100,19 +100,13 @@ public static class SelfTest
         int drawn = 0;
         for (int i = 3; i < px.Length; i += 4) if (px[i] > 40) drawn++;
 
-        var host = new Grid
-        {
-            Width = w, Height = h,
-            Background = background ?? new LinearGradientBrush(Color.FromRgb(36, 38, 58), Color.FromRgb(88, 52, 66), 90),
-        };
+        // Background first, then the element on top at its real size.
         var shot = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
-        var visual = new DrawingVisual();
-        using (var dc = visual.RenderOpen())
-        {
-            dc.DrawRectangle(host.Background, null, new Rect(0, 0, w, h));
-            dc.DrawRectangle(new VisualBrush(element), null, new Rect(0, 0, w, h));
-        }
-        shot.Render(visual);
+        var backdrop = new DrawingVisual();
+        using (var dc = backdrop.RenderOpen())
+            dc.DrawRectangle(background ?? new LinearGradientBrush(Color.FromRgb(36, 38, 58), Color.FromRgb(88, 52, 66), 90), null, new Rect(0, 0, w, h));
+        shot.Render(backdrop);
+        shot.Render(element);
         var enc = new PngBitmapEncoder();
         enc.Frames.Add(BitmapFrame.Create(shot));
         using var f = File.Create(path);
