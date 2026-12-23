@@ -21,7 +21,6 @@ public sealed class Settings
     public double FontScale { get; set; } = 1.0;
     public bool AlbumColours { get; set; } = true;
     public bool KeepAwake { get; set; }
-    public bool Welcomed { get; set; }
     public Dictionary<string, double> Offsets { get; set; } = new();
 
     static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Cadence");

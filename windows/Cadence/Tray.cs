@@ -22,11 +22,7 @@ public sealed class Tray : IDisposable
             ContextMenuStrip = menu,
         };
         menu.Opening += (_, _) => Build();
-        icon.MouseDoubleClick += (_, _) =>
-        {
-            c.Settings.DesktopLyrics = !c.Settings.DesktopLyrics;
-            c.SettingsChanged();
-        };
+        icon.MouseClick += (_, e) => { if (e.Button == WF.MouseButtons.Left) c.OpenWindow(); };
         Build();
     }
 
@@ -39,8 +35,6 @@ public sealed class Tray : IDisposable
         catch { }
         return System.Drawing.SystemIcons.Application;
     }
-
-    public void Notify(string title, string text) => icon.ShowBalloonTip(8000, title, text, WF.ToolTipIcon.None);
 
     /// <summary>Keep the hover text in step with the song.</summary>
     public void Refresh()
@@ -62,6 +56,7 @@ public sealed class Tray : IDisposable
         if (e.Status is LyricsStatus.Failed or LyricsStatus.NotFound) menu.Items.Add(Item("Try Again", false, e.Retry));
         menu.Items.Add(new WF.ToolStripSeparator());
 
+        menu.Items.Add(Item("Open Cadence", false, c.OpenWindow));
         menu.Items.Add(Item("Show Lyrics on the Desktop", s.DesktopLyrics, () => s.DesktopLyrics = !s.DesktopLyrics));
         menu.Items.Add(Item("Fill the Screen When I'm Away", s.AwayScreen, () => s.AwayScreen = !s.AwayScreen));
         menu.Items.Add(Item("Show the Away Screen Now", false, () => c.ShowAway(preview: true)));

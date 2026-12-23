@@ -46,13 +46,16 @@ other apps that show up in Windows' media controls.
   default) Cadence fills the screen with the lyrics over the slowly moving album cover, with the clock. Any key or
   mouse move brings your desktop back.
 - **8 styles**: Classic, Spotlight, Glow, Karaoke, Focus, Stack, Terminal and Subtitles, plus album colours, text
-  sizes, timing nudges and Start with Windows. Everything is in the tray icon's right-click menu.
+  sizes, timing nudges and Start with Windows. Everything is in the Cadence window, and in
+  the tray icon's right-click menu.
+
+![The Cadence window on Windows](docs/windows-app.png)
 
 ![The Away screen on Windows](docs/windows-away.png)
 
 ![The 8 Windows styles](docs/windows-styles.png)
 
-These pictures are drawn by the app itself on a Windows machine at GitHub, each time the Windows code changes.
+The last two pictures are drawn by the app itself on a Windows machine at GitHub, each time the Windows code changes.
 
 **Install:** download `Cadence-<version>-windows-x64.exe` (or `-arm64.exe` for ARM PCs) from
 [Releases](../../releases) and run it. It isn't signed, so Windows SmartScreen may say it protected your PC:

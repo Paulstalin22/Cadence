@@ -160,9 +160,9 @@ public sealed class LyricsView : FrameworkElement
     void Glow(DrawingContext dc, Piece p, Point origin, Color c, double size, double alpha)
     {
         dc.PushTransform(new TranslateTransform(origin.X, origin.Y));
-        dc.DrawGeometry(null, RoundPen(c, 0.08 * alpha, size * 0.55), p.Geometry);
-        dc.DrawGeometry(null, RoundPen(c, 0.16 * alpha, size * 0.28), p.Geometry);
-        dc.DrawGeometry(null, RoundPen(c, 0.3 * alpha, size * 0.1), p.Geometry);
+        // Many faint strokes, widest first, add up to a smooth fade.
+        for (int k = 8; k >= 1; k--)
+            dc.DrawGeometry(null, RoundPen(c, 0.055 * alpha, size * 0.075 * k), p.Geometry);
         dc.Pop();
     }
 

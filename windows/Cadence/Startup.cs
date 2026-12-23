@@ -19,7 +19,7 @@ public static class Startup
         set
         {
             using var k = Registry.CurrentUser.CreateSubKey(Key);
-            if (value) k.SetValue(Name, $"\"{Environment.ProcessPath}\"");
+            if (value) k.SetValue(Name, $"\"{Environment.ProcessPath}\" --background");
             else k.DeleteValue(Name, false);
         }
     }

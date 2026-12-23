@@ -60,6 +60,12 @@ jobs:
             if ($_ -match "^FAIL") { Write-Output "::error::$_" } else { Write-Output "::notice::$_" }
           }
           if ($p.ExitCode -ne 0) { exit 1 }
+      - name: Open it like a person would
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory old | Out-Null
+          Invoke-WebRequest https://github.com/Paulstalin22/Cadence/releases/download/v1.5/Cadence-1.5-windows-x64.exe -OutFile old/Cadence-1.5.exe
+          ./windows/tools/launch-test.ps1 out/win-x64/Cadence.exe selftest/launch old/Cadence-1.5.exe
       - uses: actions/upload-artifact@v4
         with:
           name: windows
@@ -95,7 +101,7 @@ jobs:
           ### Install on Windows
           Download **Cadence-$VERSION-windows-x64.exe** (or **-arm64.exe** for ARM PCs) and run it; nothing else to install.
           It isn't signed, so Windows may say it protected your PC: click **More info → Run anyway**.
-          Cadence lives in the notification area by the clock; right-click its icon for styles and options.
+          Its window opens with a preview and all the options. Close it and Cadence keeps running by the clock; open it again to get the window back.
           Needs Windows 10 (2004) or Windows 11.
           NOTES
           cat notes.md

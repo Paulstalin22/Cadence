@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6
+- **Windows: opening Cadence now shows a window**, with what's playing, a live preview, the styles and the options. Before, it started as a tray icon that Windows hides, so it looked like nothing had happened.
+- Windows: opening Cadence while it's running brings its window back, and a new version replaces an older one that's still running.
+- Windows: if Cadence can't start, it says why.
+- Windows: a softer Glow, and the Away screen only appears for songs with lyrics.
+- The Mac app is unchanged apart from the version number.
+
 ## 1.5
 - Glow is the default style for new users, on Mac and Windows. If you already picked a style, you keep it.
 - The README shows the Windows Away screen and all 8 Windows styles.

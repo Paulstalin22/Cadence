@@ -14,6 +14,7 @@ public sealed class Controller
     OverlayWindow overlay = null!;
     AwayWindow away = null!;
     Tray tray = null!;
+    MainWindow window = null!;
     readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     TimeSpan lastIdle;
     DateTime ignoreInputUntil, lastFullScreenCheck;
@@ -25,30 +26,29 @@ public sealed class Controller
         Engine = new Engine(Settings);
     }
 
-    public void Start()
+    public void Start(bool background)
     {
         Log.Write($"Cadence {App.Version} for Windows started");
         overlay = new OverlayWindow(Engine, Settings);
         away = new AwayWindow(Engine, Settings);
         tray = new Tray(this);
+        window = new MainWindow(this);
         Engine.Changed += OnEngineChanged;
         Engine.Start();
         timer.Tick += (_, _) => Tick();
         timer.Start();
         SystemEvents.DisplaySettingsChanged += (_, _) => app.Dispatcher.BeginInvoke(() => { if (overlay.Shown) overlay.Place(); });
-        if (!Settings.Welcomed)
-        {
-            tray.Notify("Cadence is running",
-                "Play a song in Spotify, Apple Music or your browser. Lyrics show at the bottom of the screen, " +
-                "and fill the screen when you step away. Right-click the tray icon for styles and options.");
-            Settings.Welcomed = true;
-            Settings.Save();
-        }
+        // Entries made by older versions, or for a file that has since moved, point at this copy.
+        if (Startup.Enabled) Startup.Enabled = true;
+        if (!background) OpenWindow();
     }
+
+    public void OpenWindow() => window.Open();
 
     void OnEngineChanged()
     {
         tray.Refresh();
+        window.Refresh();
         if (away.Shown) away.Panel.Refresh();
         overlay.View.InvalidateVisual();
         overlay.View.SetRunning(overlay.Shown && Engine.IsPlaying);
@@ -71,13 +71,14 @@ public sealed class Controller
         {
             if (input && now >= ignoreInputUntil) away.HideAway();
         }
-        else if (Settings.AwayScreen && Engine.IsPlaying && Engine.Track != null && !fullScreenApp
+        else if (Settings.AwayScreen && Engine.IsPlaying && Engine.Lines.Count > 0 && !fullScreenApp
                  && idle.TotalSeconds >= Settings.AwayMinutes * 60)
         {
             ShowAway(preview: false);
         }
 
-        overlay.SetShown(Settings.DesktopLyrics && Engine.Lines.Count > 0 && Engine.IsPlaying && !away.Shown && !fullScreenApp);
+        overlay.SetShown(Settings.DesktopLyrics && Engine.Lines.Count > 0 && Engine.IsPlaying && !away.Shown && !fullScreenApp
+                         && !window.IsActive);   // its preview already shows them
 
         bool awake = Settings.KeepAwake && Engine.IsPlaying;
         if (awake != keepingAwake)
@@ -103,12 +104,14 @@ public sealed class Controller
         if (overlay.Shown) overlay.Place();
         overlay.View.InvalidateVisual();
         away.Panel.Refresh();
+        window.Refresh();
         Tick();
     }
 
     public void Quit()
     {
         Native.KeepDisplayOn(false);
+        window.CloseForGood();
         tray.Dispose();
         app.Shutdown();
     }
